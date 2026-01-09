@@ -1,65 +1,178 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import Sidebar from "@/components/poncho/Sidebar";
+import ImageUpload from "@/components/poncho/ImageUpload";
+import TransformControls from "@/components/poncho/TransformControls";
+import PonchoPreview from "@/components/poncho/PonchoPreview";
+import { loadTemplate } from "@/lib/templateLoader";
+import { Template, Transform } from "@/lib/types";
+import { exportPonchoDesign } from "@/lib/exportUtils";
 
 export default function Home() {
+  const [template, setTemplate] = useState<Template | null>(null);
+  const [frontImageUrl, setFrontImageUrl] = useState<string | null>(null);
+  const [backImageUrl, setBackImageUrl] = useState<string | null>(null);
+  const [selectedArtwork, setSelectedArtwork] = useState<"front" | "back">("front");
+  const [frontTransform, setFrontTransform] = useState<Transform>({
+    scale: 1,
+    x: 0,
+    y: 0,
+  });
+  const [backTransform, setBackTransform] = useState<Transform>({
+    scale: 1,
+    x: 0,
+    y: 0,
+  });
+  const [baseColor, setBaseColor] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadTemplate("default")
+      .then((loadedTemplate) => {
+        setTemplate(loadedTemplate);
+        setFrontTransform(loadedTemplate.front.defaultTransform);
+        setBackTransform(loadedTemplate.back.defaultTransform);
+      })
+      .catch(console.error);
+  }, []);
+
+  const handleFrontImageSelect = (file: File) => {
+    const url = URL.createObjectURL(file);
+    setFrontImageUrl(url);
+  };
+
+  const handleBackImageSelect = (file: File) => {
+    const url = URL.createObjectURL(file);
+    setBackImageUrl(url);
+  };
+
+  const handleExport = async () => {
+    if (!template) return;
+    try {
+      await exportPonchoDesign(
+        template,
+        frontImageUrl,
+        backImageUrl,
+        frontTransform,
+        backTransform,
+        baseColor
+      );
+    } catch (error) {
+      console.error("Export failed:", error);
+      alert("Failed to export poncho design. Please try again.");
+    }
+  };
+
+  if (!template) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#2a2a2a] text-white">
+        Loading...
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex min-h-screen bg-[#1f1f1f]">
+      <Sidebar />
+      <div className="flex-1 rounded-l-3xl bg-white p-8">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="mb-2 text-3xl font-bold text-black">Poncho Design</h1>
+            <p className="text-gray-600">
+              Upload images to create your own poncho design.
+            </p>
+          </div>
+          <button
+            onClick={handleExport}
+            className="rounded bg-black px-6 py-3 text-white transition-colors hover:bg-gray-800"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            Export Poncho Design
+          </button>
+        </div>
+
+        <div className="mb-8 flex gap-8">
+          <div className="flex flex-col gap-4">
+            <ImageUpload
+              label="Upload Front Image"
+              onImageSelect={handleFrontImageSelect}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <ImageUpload
+              label="Upload Back Image"
+              onImageSelect={handleBackImageSelect}
+            />
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700">
+                Base Color
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={baseColor || "#FFFFFF"}
+                  onChange={(e) => setBaseColor(e.target.value)}
+                  className="h-10 w-20 cursor-pointer rounded border border-gray-300"
+                />
+                <input
+                  type="text"
+                  value={baseColor || ""}
+                  onChange={(e) => setBaseColor(e.target.value || null)}
+                  placeholder="#FFFFFF"
+                  className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm"
+                />
+                {baseColor && (
+                  <button
+                    onClick={() => setBaseColor(null)}
+                    className="rounded bg-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-300"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1">
+            <TransformControls
+              transform={selectedArtwork === "front" ? frontTransform : backTransform}
+              onChange={selectedArtwork === "front" ? setFrontTransform : setBackTransform}
+              defaultTransform={
+                selectedArtwork === "front"
+                  ? template.front.defaultTransform
+                  : template.back.defaultTransform
+              }
+            />
+          </div>
         </div>
-      </main>
+
+        <div className="flex gap-8">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold text-black">Front</h2>
+            <PonchoPreview
+              sideConfig={template.front}
+              userImageUrl={frontImageUrl}
+              transform={frontTransform}
+              baseColor={baseColor}
+              width={400}
+              height={500}
+              isSelected={selectedArtwork === "front"}
+              onClick={() => setSelectedArtwork("front")}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold text-black">Back</h2>
+            <PonchoPreview
+              sideConfig={template.back}
+              userImageUrl={backImageUrl}
+              transform={backTransform}
+              baseColor={baseColor}
+              width={400}
+              height={500}
+              isSelected={selectedArtwork === "back"}
+              onClick={() => setSelectedArtwork("back")}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

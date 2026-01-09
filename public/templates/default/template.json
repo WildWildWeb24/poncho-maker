@@ -1,0 +1,17 @@
+{
+  "id": "default",
+  "name": "Default Poncho",
+  "export": { "width": 2000, "height": 2400 },
+  "front": {
+    "base": "/templates/default/front/base.png",
+    "mask": "/templates/default/front/mask.png",
+    "overlay": "/templates/default/front/overlay.png",
+    "defaultTransform": { "scale": 1, "x": 0, "y": 0 }
+  },
+  "back": {
+    "base": "/templates/default/back/base.png",
+    "mask": "/templates/default/back/mask.png",
+    "overlay": "/templates/default/back/overlay.png",
+    "defaultTransform": { "scale": 1, "x": 0, "y": 0 }
+  }
+}
