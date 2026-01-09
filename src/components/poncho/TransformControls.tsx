@@ -31,8 +31,8 @@ export default function TransformControls({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-lg font-semibold text-black">Transform</h3>
         <button
           onClick={handleReset}
